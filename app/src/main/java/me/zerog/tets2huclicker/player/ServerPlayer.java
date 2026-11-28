@@ -91,13 +91,10 @@ public class ServerPlayer{
         //Clear actionList if logged in from new account
         if(datastore.hasKey(LOGIN) && !datastore.getStringValue(LOGIN).equals(login)){
             ActionUtils.clearActions(datastore);
-            System.out.println("Cleared actions!");
         }
-        //If doesn't have credentials
-        if(!datastore.hasKey(LOGIN) && login != null && password != null && !login.isEmpty() && !password.isEmpty()){
-            datastore.setValue(LOGIN, login);
-            datastore.setValue(PASSWORD, password);
-        }
+
+        datastore.setValue(LOGIN, login);
+        datastore.setValue(PASSWORD, password);
         signIn(postSuccessAction, postFailAction);
     }
 

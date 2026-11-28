@@ -10,10 +10,11 @@ public class AntiCheat {
     private static final Stack<Long> click_time_stamps = new Stack<>();
 
     //Deltas to info. How many deltas should be measured before we make our final judgement
-    private static final int DTI_AMOUNT = 30;
+    private static final int DTI_AMOUNT = 5; // Amount of clicks between check = this value * clicks per mob
     //Long-run autoclicker detection. Human can't click with the exact same speed for too long.
     //TODO Adjust the data
-    private static final int MIN_TIME_BETWEEN_DELTAS_MS = 80;
+    private static final int MIN_AVERAGE_TIME_DELTAS_MS = 80;
+    private static final int MIN_TIME_BETWEEN_DELTAS_MS = 33;
     private static final Stack<Long> deltas = new Stack<>();
 
     //TODO Самая большая проблема будет в том, что компьютер может предоставлять поддельные данные времени для анти-чита. Чтобы противостоять этому, нужно синхронизировать время с сервером и проверять разницу во времени кликов на подлинность
@@ -39,11 +40,14 @@ public class AntiCheat {
             try {
                 stamp = stamps.pop();
             }catch (Exception ignored){break;}
-            time_delta_sum.getAndAdd(last_stamp.get() - stamp);
+            long time_between = last_stamp.get() - stamp;
+            time_delta_sum.getAndAdd(time_between);
             last_stamp.set(stamp);
-        }
 
-        //TODO Mark as cheating -> consequences (If delta <= 32)
+            if (time_between < MIN_TIME_BETWEEN_DELTAS_MS){
+                System.out.println("AUTO CLICKER! Delta = "+time_between);
+            }
+        }
 
         //Add delta to deltas
         if(deltas.size() <= DTI_AMOUNT){
@@ -59,8 +63,8 @@ public class AntiCheat {
         deltas.clear();
         deltas_sum.set(deltas_sum.get() / DTI_AMOUNT);
 
-        if(deltas_sum.get() < MIN_TIME_BETWEEN_DELTAS_MS){
-            //TODO Mark as cheating -> consequences
+        if(deltas_sum.get() < MIN_AVERAGE_TIME_DELTAS_MS){
+            System.out.println("AUTO CLICKER! Average = "+deltas_sum.get());
         }
     }
 }
